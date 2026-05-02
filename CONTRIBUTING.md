@@ -49,11 +49,11 @@ This project follows the [Contributor Covenant 2.1](./CODE_OF_CONDUCT.md). By pa
 
 ## Development setup
 
-The skill itself is pure markdown — `SKILL.md` and the `docs/` files. There's no runtime CLI or compiled output. Claude Code reads the markdown directly when a user invokes `/tooling-floor`.
+The skill itself is pure markdown `SKILL.md` and the `docs/` files. There's no runtime CLI or compiled output. Claude Code reads the markdown directly when a user invokes `/tooling-floor`.
 
 What `bin/install.mjs` does is **distribute** the skill: it's a small Node script (the install helper) that runs when someone does `npx tooling-floor install`. Its only job is to copy `SKILL.md` + `docs/` into `~/.claude/skills/tooling-floor/` on the user's machine. End users never interact with it after install. The only contributors who need to test it are those changing the install helper itself.
 
-**For doc-only contributions** (stack rows, methodology refinements, case studies, fixes — the vast majority):
+**For doc-only contributions** (stack rows, methodology refinements, case studies, fixes i.e. the vast majority):
 
 ```bash
 git clone <your-fork> tooling-floor
@@ -74,7 +74,7 @@ ls /tmp/tf-scratch                                   # verify SKILL.md + docs/ l
 npm test                                             # equivalent to the --dry-run line above
 ```
 
-If you're not modifying `bin/install.mjs`, skip this section — your PR doesn't touch the install path.
+If you're not modifying `bin/install.mjs`, skip this section since your PR doesn't touch the install path.
 
 ## Markdown style
 
