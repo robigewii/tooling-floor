@@ -1,0 +1,28 @@
+// markdownlint-cli2 config for tooling-floor.
+// This is a content-heavy doc repo (tables, long matrices, intentional emphasis
+// patterns), so strict markdownlint defaults produce noise without bug-finding
+// value. We keep structural rules ON and disable purely cosmetic ones.
+{
+  "config": {
+    // Line length: docs intentionally include long table rows + long URL lines.
+    "MD013": false,
+    // Inline HTML: case-study + matrix cells use <br>, <details>, <kbd> etc.
+    "MD033": false,
+    // First-line-h1: README/CHANGELOG/etc. all start with H1; if a doc opens
+    // with frontmatter (issue templates), don't fail.
+    "MD041": false,
+    // Duplicate headings: case studies and templates legitimately reuse
+    // section names like "Procedure" or "Notes" across files.
+    "MD024": false,
+    // Bare URLs: we cite tool homepages directly in tables; angle-bracket
+    // wrapping every one would harm scan-ability.
+    "MD034": false,
+    // Emphasis as heading: matrix uses **bold** for tool names inside cells.
+    "MD036": false
+  },
+  "ignores": [
+    "node_modules/",
+    "dist/",
+    "build/"
+  ]
+}
