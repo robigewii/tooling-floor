@@ -1,7 +1,7 @@
 {
   "name": "tooling-floor",
-  "version": "1.0.0",
-  "description": "Claude Code skill that surfaces tech-stack tooling gaps before they become 38-commit cleanup chains",
+  "version": "1.1.0",
+  "description": "Claude Code skill that surfaces tech-stack tooling gaps before they become 38-commit cleanup chains. v1.1+ ships a per-task verification gauntlet (preflight) for catching mechanical issues at task close instead of chain-drain CI.",
   "type": "module",
   "main": "SKILL.md",
   "bin": {
@@ -10,6 +10,7 @@
   "files": [
     "SKILL.md",
     "docs/",
+    "templates/",
     "bin/",
     "LICENSE",
     "README.md",

@@ -12,6 +12,9 @@ build/
 .idea/
 *.swp
 *.swo
+# But DO track the bundled .vscode templates that ship with the npm package.
+!templates/.vscode/
+!templates/.vscode/**
 
 # OS
 .DS_Store

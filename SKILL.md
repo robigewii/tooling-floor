@@ -424,11 +424,59 @@ EXISTING PROJECT (never surveyed / inherited):
 
 ---
 
+## Per-task verification (the gauntlet pattern)
+
+Adopting the toolbelt is half the work; **invoking it at the smallest reasonable boundary** is the other half. Tools that only fire at chain-drain CI accumulate baseline drift — the project's "known pre-existing" pile grows until it requires its own dedicated drain chain.
+
+This skill ships a portable reference implementation under [`templates/`](templates/). It's a Node ESM script (no build step, no deps beyond Node 18+) that:
+
+- resolves changed files via `git diff` (working tree vs HEAD; `--scope=staged` for pre-commit; `--scope=all` for full-tree verify)
+- routes them to relevant tools via a declarative routing table (TS workspaces → tsc + eslint; Rust workspaces → cargo check; workflow YAML → actionlint; all text → typos)
+- runs in parallel with `--quiet` flags + per-tool timeouts (default 180s)
+- skips not-installed tools with `⊘ tool (not installed)` (NOT a failure)
+- emits one-line summaries per tool; full output only on failures
+- writes structured JSON output via `--json` (schemaVersion=1)
+- appends one JSON line per run to `.git/preflight-log` for telemetry
+
+**Three surfaces, one primitive (build once, wire thrice):**
+
+1. **multi-version-execution skill Step 4a** — auto-fires per task inside MVE chains. Closes the gap between "task feels done" and "task is actually mechanically clean."
+2. **`/preflight` slash command (Claude Code) / manual `node scripts/preflight.mjs` invocation (other agents)** — manual mid-task check.
+3. **`.pre-commit-config.yaml` `preflight` hook** — commit-time backstop. `--scope=staged` only.
+
+**Server-side gate** (the bypass-proof safety net): `.github/workflows/preflight.yml` runs the gauntlet on every PR + every push to main. Cloud agents (Copilot Workspace, Claude Web, GitHub web edits) can't run local preflight; the PR gate catches their commits.
+
+**The math:** defect-cost-vs-detection-latency curve — 1× during coding, 5× at review, 10× at integration, 100× in prod. Per-task verification beats chain-drain-only verification by ~6× even at small scales. Bloat anxiety is solved by `--quiet`: 10-task chain × 4 tools × 1 line each = ~40 lines, ~0.02% of context.
+
+**Fix-loop discipline:** if preflight fails, address each finding in the same task (fresh context). Re-run. Cap: 3 iterations per task — after that, surface to user as "task T<N> needs triage." Same posture as MVE Step 8's auto-fix-loop cap; same infinite-loop risk.
+
+**Adoption (one command):**
+
+```bash
+npx tooling-floor install --with-preflight
+```
+
+This copies `scripts/preflight.mjs`, `scripts/setup-preflight.mjs`, `scripts/preflight-stats.mjs`, `.github/workflows/preflight.yml`, the `.pre-commit-config.yaml` snippet, and `.vscode/settings.json` + `tasks.json` into your repo. Then customize the routing table at the top of `scripts/preflight.mjs` for your project's workspaces (the script's defaults match the most-common monorepo shape; you'll likely need 3-5 lines of edits).
+
+Manual adoption (if you prefer):
+
+1. Copy [`templates/preflight.mjs`](templates/preflight.mjs) to your repo's `scripts/preflight.mjs`; customize the routing table at the top.
+2. Copy [`templates/setup-preflight.mjs`](templates/setup-preflight.mjs) to `scripts/setup-preflight.mjs`. Wire as `pnpm setup:preflight` (or equivalent).
+3. Copy [`templates/preflight.yml`](templates/preflight.yml) to `.github/workflows/preflight.yml` for the PR gate.
+4. Append the snippet from [`templates/pre-commit-snippet.yaml`](templates/pre-commit-snippet.yaml) to your `.pre-commit-config.yaml`.
+5. Document in your `AGENTS.md` (or equivalent) a "Per-Task Tool Gauntlet" section pointing at the script.
+
+Deep dive: [`docs/per-task-verification.md`](docs/per-task-verification.md).
+
+---
+
 ## Codified
 
 - Per-tool drain methodology: [`docs/linter-output-triage.md`](docs/linter-output-triage.md) — 4-class taxonomy, applies to ESLint / clippy / Roslyn analyzers / tsqllint / stylelint / hadolint / etc.
+- Per-task verification methodology: [`docs/per-task-verification.md`](docs/per-task-verification.md) — math, three-surfaces architecture, calibration discipline, fix-loop cap rationale.
 - Project wisdom template: [`docs/project-wisdom-template.md`](docs/project-wisdom-template.md) — copy into your project's `docs/wisdom/` and grow over time
 - Founding case study: [`docs/case-studies/2026-04-30-eslint-marathon.md`](docs/case-studies/2026-04-30-eslint-marathon.md) — the 38-commit retroactive ESLint adoption that birthed this skill
+- Per-task verification reference impls: [`templates/preflight.mjs`](templates/preflight.mjs) + [`templates/setup-preflight.mjs`](templates/setup-preflight.mjs) + [`templates/preflight-stats.mjs`](templates/preflight-stats.mjs) — portable Node ESM scripts; copy into your repo's `scripts/` (or use `npx tooling-floor install --with-preflight`).
 
 ## Contributing
 

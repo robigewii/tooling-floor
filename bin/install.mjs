@@ -9,7 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const SKILL_NAME = "tooling-floor";
 
 // Items that exist in the package root but are dev artifacts, not skill content.
@@ -27,7 +27,15 @@ const SKIP_ENTRIES = new Set([
 ]);
 
 function parseArgs(argv) {
-  const args = { help: false, version: false, upgrade: false, dryRun: false, target: null };
+  const args = {
+    help: false,
+    version: false,
+    upgrade: false,
+    dryRun: false,
+    target: null,
+    withPreflight: false,
+    repoRoot: null,
+  };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--help" || a === "-h") args.help = true;
@@ -35,6 +43,8 @@ function parseArgs(argv) {
     else if (a === "--upgrade") args.upgrade = true;
     else if (a === "--dry-run") args.dryRun = true;
     else if (a === "--target") args.target = argv[++i];
+    else if (a === "--with-preflight") args.withPreflight = true;
+    else if (a === "--repo-root") args.repoRoot = argv[++i];
     else if (a === "install") {
       // accept "install" as a no-op subcommand for `npx tooling-floor install`
     } else {
@@ -53,11 +63,23 @@ Usage:
   npx tooling-floor [install] [options]
 
 Options:
-  --target <path>   Install target (default: ~/.claude/skills/tooling-floor/)
-  --upgrade         Overwrite an existing install at the target
-  --dry-run         Print what would be copied; do not write
-  --version         Print version and exit
-  --help            Show this message
+  --target <path>     Install target (default: ~/.claude/skills/tooling-floor/)
+  --upgrade           Overwrite an existing install at the target
+  --dry-run           Print what would be copied; do not write
+  --with-preflight    ALSO copy the preflight tool gauntlet templates into
+                      the current repo (or --repo-root <path>):
+                        scripts/preflight.mjs
+                        scripts/setup-preflight.mjs
+                        scripts/preflight-stats.mjs
+                        .github/workflows/preflight.yml
+                        .vscode/settings.json
+                        .vscode/tasks.json
+                      You'll then customize scripts/preflight.mjs's
+                      routing tables for your project's workspaces.
+  --repo-root <path>  Where to copy preflight templates (default: cwd).
+                      Only meaningful with --with-preflight.
+  --version           Print version and exit
+  --help              Show this message
 
 After install, invoke the skill via /tooling-floor in Claude Code.`);
 }
@@ -158,6 +180,56 @@ async function main() {
 
   console.log(`Installed tooling-floor v${VERSION} to ${target}.`);
   console.log("Invoke via /tooling-floor in Claude Code.");
+
+  // --with-preflight: copy the gauntlet templates into the consuming
+  // repo. Skipped silently if not requested.
+  if (args.withPreflight) {
+    const repoRoot = args.repoRoot ? resolve(args.repoRoot) : process.cwd();
+    const templates = join(source, "templates");
+    if (!(await exists(templates))) {
+      console.error(`Warning: --with-preflight requested but templates/ not found in package at ${templates}.`);
+      console.error("This usually means the npm package version is older than v1.1.0. Upgrade with `npm update -g tooling-floor`.");
+      process.exit(0);
+    }
+    console.log(`\nCopying preflight templates to ${repoRoot}...`);
+    const operations = [
+      { from: "preflight.mjs",          to: "scripts/preflight.mjs" },
+      { from: "setup-preflight.mjs",    to: "scripts/setup-preflight.mjs" },
+      { from: "preflight-stats.mjs",    to: "scripts/preflight-stats.mjs" },
+      { from: "preflight.yml",          to: ".github/workflows/preflight.yml" },
+      { from: ".vscode/settings.json",  to: ".vscode/settings.json" },
+      { from: ".vscode/tasks.json",     to: ".vscode/tasks.json" },
+    ];
+    let copiedCount = 0;
+    let skippedCount = 0;
+    for (const op of operations) {
+      const src = join(templates, op.from);
+      const dst = resolve(repoRoot, op.to);
+      const dstDir = dirname(dst);
+      if (await exists(dst) && !args.upgrade) {
+        console.log(`  ⊘ ${op.to} (exists; --upgrade to overwrite)`);
+        skippedCount++;
+        continue;
+      }
+      if (args.dryRun) {
+        console.log(`  [dry-run] copy ${src} -> ${dst}`);
+        copiedCount++;
+        continue;
+      }
+      await mkdir(dstDir, { recursive: true });
+      await copyFile(src, dst);
+      console.log(`  ✓ ${op.to}`);
+      copiedCount++;
+    }
+    console.log(`\nPreflight templates: ${copiedCount} copied, ${skippedCount} skipped.`);
+    if (copiedCount > 0) {
+      console.log(`\nNext steps:`);
+      console.log(`  1. Edit scripts/preflight.mjs's ROUTING + PNPM_TS_PACKAGES + CARGO_MANIFESTS for your workspaces.`);
+      console.log(`  2. Append the snippet from ${join(templates, "pre-commit-snippet.yaml")} to your .pre-commit-config.yaml (if you use pre-commit).`);
+      console.log(`  3. Run \`node scripts/preflight.mjs --diagnose\` to verify routing coverage.`);
+      console.log(`  4. Document the gauntlet in your AGENTS.md / CLAUDE.md / equivalent.`);
+    }
+  }
 }
 
 main().catch((err) => {

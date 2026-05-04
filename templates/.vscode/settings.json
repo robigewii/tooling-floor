@@ -1,0 +1,40 @@
+{
+  "//": "Workspace settings for the bridge_to_nowhere monorepo. Lives alongside the preflight tool gauntlet (Step 4a in the multi-version-execution skill). Plan: paracortex-terminal/docs/plans/shipped/2026-05-04-preflight-v0.2-gap-closure.md (T6).",
+
+  "//eslint": "Run ESLint on save (auto-fix what's safe, surface what isn't). Caches via .eslintcache. ESLint extension respects .eslintignore + the workspace's eslint.config.js.",
+  "eslint.run": "onSave",
+  "eslint.useFlatConfig": true,
+
+  "//format": "Format-on-save for TS/JS via Prettier when prettier is the configured default formatter for that language. Markdown + JSON also format-on-save (light touch — won't reflow code).",
+  "[typescript]": {
+    "editor.formatOnSave": true
+  },
+  "[typescriptreact]": {
+    "editor.formatOnSave": true
+  },
+  "[javascript]": {
+    "editor.formatOnSave": true
+  },
+  "[javascriptreact]": {
+    "editor.formatOnSave": true
+  },
+  "[json]": {
+    "editor.formatOnSave": true
+  },
+  "[markdown]": {
+    "editor.formatOnSave": false
+  },
+
+  "//codeActions": "On save, run ESLint's safe auto-fixes. 'explicit' means only when the user invokes save (Ctrl+S), not every focus-out — avoids surprise edits.",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+
+  "//rust-analyzer": "Rust files don't auto-format on save by default — rustfmt has stricter conventions than the default code-action ladder; users invoke `cargo fmt` explicitly. The cargo check route in preflight.mjs is the gate.",
+  "rust-analyzer.check.command": "check",
+
+  "//task-runner": "The 'Preflight: changed files' task in tasks.json is bound to the default build task (Ctrl+Shift+B). Manual mid-task gauntlet check.",
+  "task.problemMatchers.neverPrompt": {
+    "shell": true
+  }
+}

@@ -29,6 +29,17 @@ npx tooling-floor install
 # → copies the skill into ~/.claude/skills/tooling-floor/
 ```
 
+**With per-task verification gauntlet (v1.1+):**
+
+```bash
+npx tooling-floor install --with-preflight
+# → installs skill + copies preflight templates into the current repo:
+#     scripts/preflight.mjs, scripts/setup-preflight.mjs,
+#     scripts/preflight-stats.mjs, .github/workflows/preflight.yml,
+#     .vscode/{settings,tasks}.json
+# Run from your repo root.
+```
+
 **Manual:**
 
 ```bash

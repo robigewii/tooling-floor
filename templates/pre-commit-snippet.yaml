@@ -1,0 +1,37 @@
+# Append this block to your repo's `.pre-commit-config.yaml` to wire
+# the preflight tool gauntlet as a commit-time backstop.
+#
+# Prereq: run `pre-commit install` once after adding this block. The
+# hook then fires on every `git commit`, running preflight against
+# only the staged files (--scope=staged).
+#
+# This is one of three surfaces for the gauntlet (build once, wire
+# thrice):
+#   1. multi-version-execution skill Step 4a — auto-fires per task in MVE chains
+#   2. /preflight slash command (or `node scripts/preflight.mjs`) — manual mid-task
+#   3. THIS hook — commit-time backstop
+#
+# Server-side gate via .github/workflows/preflight.yml is the bypass-
+# proof safety net for cloud-agent commits and `git commit --no-verify`
+# bypasses.
+
+repos:
+  # ... your existing hooks (gitleaks, etc.) ...
+
+  - repo: local
+    hooks:
+      - id: preflight
+        name: Preflight tool gauntlet (staged files)
+        # Routes staged files to relevant linters/typecheckers and runs
+        # them in parallel with --quiet flags. Tools not installed
+        # locally are skipped (⊘) — NOT a failure.
+        entry: node scripts/preflight.mjs --scope=staged
+        language: system
+        # The script handles file selection internally via git diff
+        # --cached; pre-commit's filename arg-passing would be redundant
+        # and might double-route.
+        pass_filenames: false
+        # Always runs (even on commits with only excluded files); the
+        # script's "no files in scope" branch handles the empty case
+        # cheaply (~20ms).
+        always_run: true

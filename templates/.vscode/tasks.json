@@ -1,0 +1,66 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Preflight: changed files",
+      "detail": "Run the per-task tool gauntlet on files changed since HEAD. Same as the preflight slash command in Claude Code.",
+      "type": "shell",
+      "command": "node scripts/preflight.mjs --scope=changed",
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "showReuseMessage": false,
+        "clear": true
+      }
+    },
+    {
+      "label": "Preflight: staged files",
+      "detail": "Run the per-task tool gauntlet on staged files only (pre-commit context).",
+      "type": "shell",
+      "command": "node scripts/preflight.mjs --scope=staged",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Preflight: fast-tests scope",
+      "detail": "Run preflight + the opt-in fast-tests tier (vitest, prettier-check, knip, markdown-link-check). Slower than --scope=changed; use before push or after a meaningful chunk of work.",
+      "type": "shell",
+      "command": "node scripts/preflight.mjs --scope=fast-tests",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Preflight: stats",
+      "detail": "Read .git/preflight-log and summarize gauntlet runs (pass rate, common findings, tool durations).",
+      "type": "shell",
+      "command": "node scripts/preflight-stats.mjs",
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared",
+        "clear": true
+      }
+    }
+  ]
+}
