@@ -48,12 +48,18 @@ jobs:
       - name: Monotonic JS looseness & syntax ratchet
         env:
           BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           if [ -n "$BASE_REF" ]; then
             node scripts/check-js-looseness-ratchet.mjs --base "origin/$BASE_REF"
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            node scripts/check-js-looseness-ratchet.mjs --base "$BEFORE_SHA"
           else
             node scripts/check-js-looseness-ratchet.mjs
           fi
+
+      - name: Ratchet unit tests
+        run: node --test scripts/check-js-looseness-ratchet.test.mjs
 
       - name: CLI dry-run smoke test
         run: npm test

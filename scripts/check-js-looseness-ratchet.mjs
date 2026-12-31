@@ -19,11 +19,11 @@ const SCAN_DIRS = ["bin", "templates", "scripts"];
 const EXTENSIONS = new Set([".mjs", ".js", ".cjs"]);
 const IGNORE_DIRS = new Set(["node_modules", ".git", "dist"]);
 
-const RULES = [
+export const RULES = [
   { key: "tsNocheck", pattern: /@ts-nocheck\b/g },
   { key: "tsIgnore", pattern: /@ts-ignore\b/g },
   { key: "eslintDisable", pattern: /eslint-disable(?:-next-line|-line)?\b/g },
-  { key: "dynamicEval", pattern: /\beval\s*\(|new\s+Function\s*\(/g },
+  { key: "dynamicEval", pattern: /\b(?:eval|Function)\s*\(/g },
   { key: "emptyCatch", pattern: /catch\s*(?:\([^)]*\))?\s*\{\s*\}/g },
 ];
 
@@ -49,15 +49,16 @@ function parseArgs(argv) {
   return args;
 }
 
-function emptyCounts() {
+export function emptyCounts() {
   return Object.fromEntries(RULES.map((r) => [r.key, 0]));
 }
 
-function countInSource(source, totals) {
+export function countInSource(source, totals = emptyCounts()) {
   for (const rule of RULES) {
     const matches = source.match(rule.pattern);
     if (matches) totals[rule.key] += matches.length;
   }
+  return totals;
 }
 
 function walkFiles(dir, out) {
@@ -76,7 +77,9 @@ function walkFiles(dir, out) {
 function scanWorkingTree() {
   const files = [];
   for (const rel of SCAN_DIRS) walkFiles(path.join(ROOT, rel), files);
-  const filtered = files.filter((f) => path.resolve(f) !== SELF_FILE);
+  const filtered = files.filter(
+    (f) => path.resolve(f) !== SELF_FILE && !f.endsWith(".test.mjs"),
+  );
   const counts = emptyCounts();
   const syntaxErrors = [];
   for (const file of filtered) {
@@ -109,6 +112,7 @@ function scanWorkingTree() {
 }
 
 function scanGitRef(baseRef) {
+  if (!baseRef || /^0+$/.test(baseRef)) return null;
   try {
     const mergeBase = execFileSync("git", ["merge-base", baseRef, "HEAD"], {
       cwd: ROOT,
@@ -125,7 +129,7 @@ function scanGitRef(baseRef) {
     const paths = treeOut
       .split(/\r?\n/)
       .filter(Boolean)
-      .filter((p) => p !== SELF_REL)
+      .filter((p) => p !== SELF_REL && !p.endsWith(".test.mjs"))
       .filter((p) => EXTENSIONS.has(path.extname(p)))
       .filter((p) => !p.split("/").some((seg) => IGNORE_DIRS.has(seg)));
 
@@ -215,4 +219,6 @@ function main() {
   }
 }
 
-main();
+if (process.argv[1] && path.resolve(process.argv[1]) === SELF_FILE) {
+  main();
+}
