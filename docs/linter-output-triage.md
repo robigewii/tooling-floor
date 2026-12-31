@@ -10,7 +10,7 @@ The mechanics differ; the triage logic is universal. **Bucketing comes before dr
 
 When a freshly-adopted linter surfaces 500+ findings, the first move is **classification**, not cleanup. Every rule was added for a reason. High firing rate ≠ low signal value per fire. Bucket findings into 4 classes, route each to the right kind of work.
 
-```
+```text
 finding count > 100?
    ↓
    read 5 sample sites per rule

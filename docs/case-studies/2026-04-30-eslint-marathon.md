@@ -219,7 +219,7 @@ Per-site inspection pass over multiple sub-sessions drained these to zero. The *
 
 ### Final state of the lint surface
 
-```
+```text
 pnpm exec eslint .  →  0 errors / 0 warnings
 ```
 
