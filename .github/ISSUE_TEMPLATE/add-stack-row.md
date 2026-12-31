@@ -45,7 +45,7 @@ Example for ESLint:
 
 Your linter's equivalent:
 
-```
+```text
 <paste the canonical form>
 ```
 

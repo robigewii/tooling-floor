@@ -11,20 +11,24 @@ This skill formalizes that asymmetry into a procedure. Two entry-paths (inceptio
 ## Quick install
 
 **Via npm (recommended):**
+
 ```bash
 npx tooling-floor install
 # → copies skill into ~/.claude/skills/tooling-floor/
 ```
 
 **Manual:**
+
 ```bash
 git clone https://github.com/robigewii/tooling-floor ~/.claude/skills/tooling-floor
 ```
 
 **Invoke:**
-```
+
+```text
 /tooling-floor
 ```
+
 Or via the Skill tool in Claude Code.
 
 ---
@@ -69,6 +73,7 @@ digraph when {
 ```
 
 **Auto-fire triggers** (worth saving as a Claude Code memory entry):
+
 - User says "starting a new project" or similar
 - User mentions adding a new language/tech to an existing stack
 - User mentions inheriting a codebase
@@ -280,6 +285,7 @@ For fresh projects or new-tech-being-added-to-existing-stack, where you can wire
 - [ ] README + LICENSE + .gitignore + .editorconfig + CONTRIBUTING
 
 For native-bridge frameworks (Tauri, Electron, etc.) ALSO:
+
 - [ ] Capability/permission schema validation in CI
 - [ ] At least one integration test covering the bridge boundary
 - [ ] E2E harness scaffolded (even if no tests yet — the harness existing means tests get written when bugs surface)
@@ -308,6 +314,7 @@ For existing codebases where business logic has been shipping for months/years w
 2. **Map to toolbelt matrix** (same as inception).
 
 3. **Measure first, no commits.** For each MISSING row, run the candidate tool against the existing codebase to count baseline findings:
+
    ```bash
    # Examples — adapt per tool
    eslint . --no-eslintrc --config <candidate>
@@ -316,6 +323,7 @@ For existing codebases where business logic has been shipping for months/years w
    actionlint
    typos
    ```
+
    Goal: **data, not action.**
 
 4. **Bucket findings by tier with COUNTS.** A CRITICAL tool finding 3 issues is different from one finding 3000.
@@ -345,10 +353,12 @@ For existing codebases where business logic has been shipping for months/years w
 ### Effort estimation (retroactive)
 
 For each tool: count current findings × estimated minutes-per-fix (or per-disable).
+
 - 5000 findings × 1 min = 80 hours of drain
 - Therefore: calibrate first; don't drain everything
 
 Honest sizing:
+
 - CRITICAL × LOW (4 tools): 4-8 hours total
 - Single HIGH-tier chain (e.g. ESLint adoption): 20-40 hours over 1-2 weeks
 - Full retroactive close on a mid-size codebase: 1-3 months opportunistic OR 2-3 weeks focused
@@ -402,7 +412,7 @@ If you don't have those companion skills, the methodology still works — substi
 
 ## Quick reference
 
-```
+```text
 NEW PROJECT or NEW TECH:
   → inception path
   → toolbelt matrix → 4-tier classify

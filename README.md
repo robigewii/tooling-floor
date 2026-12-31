@@ -50,13 +50,13 @@ git clone https://github.com/robigewii/tooling-floor ~/.claude/skills/tooling-fl
 
 Invoke from any Claude Code session:
 
-```
+```text
 /tooling-floor
 ```
 
 Or via the Skill tool. Example interaction:
 
-```
+```text
 > /tooling-floor
 Skill: I'll survey this project's tooling floor. First: is this an
 inception (fresh project / new tech being added) or retroactive

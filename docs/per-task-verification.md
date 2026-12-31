@@ -58,7 +58,7 @@ A 10-task chain × 4 tools × 1 line each = ~40 lines of "passed" output. In a 2
 
 The pattern works because the same primitive (a single Node ESM script) is invoked from three places:
 
-```
+```text
                   ┌─ scripts/preflight.mjs ─┐
                   │  (path-routing primitive)│
                   └──────────┬───────────────┘
